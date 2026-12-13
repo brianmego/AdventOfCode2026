@@ -19,16 +19,36 @@ impl From<&str> for InstructionSet {
 impl InstructionSet {
     fn most_common_ids(&self, count: u8) -> Vec<usize> {
         let mut map = HashMap::new();
-        for i in self.0.iter() {
+        for i in &self.0 {
             map.entry(i).and_modify(|c| *c += 1).or_insert(0);
         }
         let mut count_vec: Vec<_> = map.iter().collect();
         count_vec.sort_by(|a, b| b.1.cmp(a.1));
-        count_vec[..count.into()].iter().map(|(k, _)| ***k).collect()
+        count_vec[..count.into()]
+            .iter()
+            .map(|(k, _)| ***k)
+            .collect()
     }
 
-    pub fn common_product(&self, count: u8) -> usize {
+    fn least_common_ids(&self, count: u8) -> Vec<usize> {
+        let mut map = HashMap::new();
+        for i in &self.0 {
+            map.entry(i).and_modify(|c| *c += 1).or_insert(0);
+        }
+        let mut count_vec: Vec<_> = map.iter().collect();
+        count_vec.sort_by(|a, b| b.1.cmp(a.1));
+        count_vec[count_vec.len() - count as usize..count_vec.len()]
+            .iter()
+            .map(|(k, _)| ***k)
+            .collect()
+    }
+
+    pub fn most_common_product(&self, count: u8) -> usize {
         self.most_common_ids(count).iter().product()
+    }
+
+    pub fn least_common_product(&self, count: u8) -> usize {
+        self.least_common_ids(count).iter().product()
     }
 }
 
@@ -50,9 +70,23 @@ mod tests {
     }
 
     #[test]
-    fn test_common_product() {
+    fn test_least_common_ids() {
         let inp: InstructionSet = PUZZLE_INPUT.into();
-        let actual = inp.common_product(3);
+        let actual = inp.least_common_ids(3);
+        assert_eq!(actual, vec![78, 45, 55])
+    }
+
+    #[test]
+    fn test_most_common_product() {
+        let inp: InstructionSet = PUZZLE_INPUT.into();
+        let actual = inp.most_common_product(3);
         assert_eq!(actual, 186276);
+    }
+
+    #[test]
+    fn test_least_common_product() {
+        let inp: InstructionSet = PUZZLE_INPUT.into();
+        let actual = inp.least_common_product(3);
+        assert_eq!(actual, 193050);
     }
 }
