@@ -27,7 +27,7 @@ impl InstructionSet {
         count_vec[..count.into()].iter().map(|(k, _)| ***k).collect()
     }
 
-    fn common_product(&self, count: u8) -> usize {
+    pub fn common_product(&self, count: u8) -> usize {
         self.most_common_ids(count).iter().product()
     }
 }
